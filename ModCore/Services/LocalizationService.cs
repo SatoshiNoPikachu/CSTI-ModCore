@@ -51,19 +51,26 @@ public static class LocalizationService
 
         foreach (var (pathDir, keyPrefix) in Paths)
         {
-            var path = Path.Combine(pathDir, filePath);
-            if (!File.Exists(path)) continue;
-
-            var text = File.ReadAllText(path);
-            var localizationDict = Parse(text);
-            if (localizationDict is null) continue;
-
-            var texts = LocalizationManager.CurrentTexts;
-            var regex = new Regex(@"\\n");
-            foreach (var (key, value) in localizationDict)
+            try
             {
-                if (value.Count < 1) continue;
-                texts[$"{keyPrefix}{key}"] = regex.Replace(value[^1], "\n");
+                var path = Path.Combine(pathDir, filePath);
+                if (!File.Exists(path)) continue;
+
+                var text = File.ReadAllText(path);
+                var localizationDict = Parse(text);
+                if (localizationDict is null) continue;
+
+                var texts = LocalizationManager.CurrentTexts;
+                var regex = new Regex(@"\\n");
+                foreach (var (key, value) in localizationDict)
+                {
+                    if (value.Count < 1) continue;
+                    texts[$"{keyPrefix}{key}"] = regex.Replace(value[^1], "\n");
+                }
+            }
+            catch (Exception e)
+            {
+                Plugin.Log.LogWarning($"Failed to load localization for '{pathDir}/{filePath}': {e}");
             }
         }
     }
