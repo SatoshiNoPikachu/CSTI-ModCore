@@ -90,17 +90,14 @@ public static partial class Loader
             if (!await ready) return;
 
             LoadBeforeEvent?.Invoke();
+            
+            var origin_cards = Database.GetData<CardData>()!.Values.ToArray();
 
             LoadingScreen.SetText(LoadingScreen.TextLoadAsset);
 
             var sw = Stopwatch.StartNew();
 
-            var taskData = LoadAssetAsync();
-            await taskData;
-
-            LoadingScreen.SetText(LoadingScreen.TextApplyModify);
-            DataMap.Mapping();
-            await StartModifyAsync();
+            await LoadAssetAsync();
 
             sw.Stop();
             Plugin.Log.LogMessage($"Total loading time: {sw.ElapsedMilliseconds}ms");
@@ -110,6 +107,11 @@ public static partial class Loader
             DataMap.Mapping();
 
             LoadCompleteEvent?.Invoke();
+            
+            foreach (var card in origin_cards)
+            {
+                card.FillDropsList();
+            }
 
             await ActivateAndUnloadGameSceneAsync(op);
 
@@ -346,6 +348,10 @@ public static partial class Loader
 
         sw.Stop();
         Plugin.Log.LogMessage($"Fix data time: {sw.ElapsedMilliseconds}ms");
+        
+        LoadingScreen.SetText(LoadingScreen.TextApplyModify);
+        DataMap.Mapping();
+        await StartModifyAsync();
 
         foreach (var uidObj in uidObjs)
         {
